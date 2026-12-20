@@ -1,3 +1,10 @@
+/* ===== SAKLAR MODE MAINTENANCE =====
+   Ubah menjadi true  -> Website terkunci (Mode Perbaikan)
+   Ubah menjadi false -> Website normal (Bisa diakses semua orang)
+*/
+const MAINTENANCE_MODE = false;
+const MAINTENANCE_PESAN = "Website sedang diperbarui (fitur & data kelas). Silakan kembali beberapa saat lagi!";
+
 /* ============================================================
    APP.JS — KELAS X F SMAN 3 KOTA SUKABUMI
    ============================================================ */
@@ -98,7 +105,7 @@ const JADWAL = {
   ]
 };
 
-/* ===== DATA STRUKTUR & PJ MAPEL (SEMUA .JPG DI FOLDER assets/) ===== */
+/* ===== DATA STRUKTUR & PJ MAPEL ===== */
 const STRUKTUR = [
   {
     divisi: "Wali Kelas",
@@ -191,8 +198,25 @@ const DB = {
   ])),
   savePrestasi: (p) => localStorage.setItem("xf_prestasi", JSON.stringify(p)),
   getStatusHari: () => JSON.parse(localStorage.getItem("xf_status_hari") || '{"mode":"normal","ket":""}'),
-  saveStatusHari: (s) => localStorage.setItem("xf_status_hari", JSON.stringify(s))
+  saveStatusHari: (s) => localStorage.setItem("xf_status_hari", JSON.stringify(s)),
+  getMaint: () => JSON.parse(localStorage.getItem("xf_maint") || '{"active":false,"msg":"Website sedang diperbarui (fitur & data kelas). Silakan kembali beberapa saat lagi!"}'),
+  saveMaint: (m) => localStorage.setItem("xf_maint", JSON.stringify(m))
 };
+
+/* ===== SAPAAN OTOMATIS DI ATAS BERANDA ===== */
+function updateSapaan() {
+  const el = $("sapaanBeranda");
+  if (!el) return;
+  const jam = new Date().getHours();
+  let waktu = "Malam";
+  if (jam >= 4 && jam < 11) waktu = "Pagi";
+  else if (jam >= 11 && jam < 15) waktu = "Siang";
+  else if (jam >= 15 && jam < 18) waktu = "Sore";
+
+  const s = DB.getSession();
+  const nama = s ? s.user : "Tamu";
+  el.textContent = `Halo, Selamat ${waktu}, ${nama}!`;
+}
 
 /* ===== NAVIGASI & DRAWER GARIS TIGA ===== */
 const btnMenu = $("btnMenu");
@@ -220,6 +244,7 @@ function goToPage(pageId) {
 document.querySelectorAll("[data-nav]").forEach((a) => a.addEventListener("click", (e) => { e.preventDefault(); goToPage(a.dataset.nav); }));
 document.querySelectorAll("[data-goto]").forEach((b) => b.addEventListener("click", () => goToPage(b.dataset.goto)));
 
+/* ===== RENDER BERANDA & PRESENSI ===== */
 function renderPresensi() {
   const now = new Date();
   const isWeekend = now.getDay() === 0 || now.getDay() === 6;
@@ -234,7 +259,6 @@ function renderPresensi() {
     stHari.mode === "pulang_cepat" ? "Pulang Cepat / Setengah Hari" : ""
   );
 
-  // Tampilkan keterangan di bawah judul Hero
   let labelHari = formatTanggal(now);
   if (isLibur && !isWeekend) labelHari += ` • Libur (${ketInfo})`;
   else if (isPjj) labelHari += ` • Mode PJJ (${ketInfo})`;
@@ -327,6 +351,31 @@ function renderPresensi() {
   ].map(([target, n, t, s]) => `<div class="stat-card" onclick="goToPage('${target}')"><b class="f1">${n}</b><span>${t}</span><small>${esc(s)}</small></div>`).join("");
 }
 
+/* ===== JADWAL PELAJARAN ===== */
+let activeDay = new Date().getDay();
+if (activeDay === 0 || activeDay === 6) activeDay = 1;
+
+function isNowInRange(rangeStr) {
+  const m = rangeStr.match(/(\d{2})\.(\d{2})\s*-\s*(\d{2})\.(\d{2})/);
+  if (!m) return false;
+  const now = new Date();
+  const cur = now.getHours() * 60 + now.getMinutes();
+  return cur >= parseInt(m[1], 10) * 60 + parseInt(m[2], 10) && cur <= parseInt(m[3], 10) * 60 + parseInt(m[4], 10);
+}
+
+function renderJadwal(day) {
+  activeDay = day;
+  $("jadwalTabs").innerHTML = [1, 2, 3, 4, 5].map((d) => `<button class="tab-btn ${d === day ? "active" : ""}" onclick="renderJadwal(${d})">${HARI[d]}</button>`).join("");
+  const isToday = new Date().getDay() === day;
+  $("jadwalBody").innerHTML = (JADWAL[day] || []).map((r) => `
+    <tr>
+      <td>${esc(r[0])}</td>
+      <td><b>${esc(r[1])}</b></td>
+      <td>${esc(r[2])}</td>
+      <td>${isToday && isNowInRange(r[0]) ? `<span class="live-dot">Sedang Berlangsung</span>` : `<span class="badge belum">—</span>`}</td>
+    </tr>`).join("");
+}
+
 /* ===== PRESTASI KELAS ===== */
 let fLingkup = "semua", fPeserta = "semua";
 function renderPrestasi() {
@@ -393,17 +442,39 @@ function updateAuthUI() {
     $("drawerUserBadge").textContent = "Belum login";
   }
 
-  // Tampilkan panel Pengaturan Status Hari khusus untuk Admin
+  // Tombol Login / Logout di dalam Menu Garis Tiga (Drawer)
+  if ($("btnDrawerLogin")) $("btnDrawerLogin").style.display = s ? "none" : "block";
+  if ($("btnDrawerLogout")) $("btnDrawerLogout").style.display = s ? "block" : "none";
+
   const isAdmin = s && s.role === "admin";
   if ($("statusHariBox")) {
     $("statusHariBox").style.display = isAdmin ? "block" : "none";
     const st = DB.getStatusHari();
     $("shMode").value = st.mode || "normal";
     $("shKet").value = st.ket || "";
+    if ($("msMode") && $("msPesan")) {
+      const mt = DB.getMaint();
+      $("msMode").value = mt.active ? "on" : "off";
+      $("msPesan").value = mt.msg || "";
+    }
   }
 
+  updateSapaan();
   renderPrestasi();
 }
+
+function doLogout() {
+  DB.saveSession(null);
+  sessionStorage.removeItem("xf_maint_bypass");
+  updateAuthUI();
+  applyMaintenanceUI();
+  toggleDrawer(false);
+  showToast("Berhasil keluar.");
+}
+
+$("btnDrawerLogin")?.addEventListener("click", () => goToPage("lapor"));
+$("btnDrawerLogout")?.addEventListener("click", doLogout);
+$("btnLogout")?.addEventListener("click", doLogout);
 
 $("formAuth").addEventListener("submit", (e) => {
   e.preventDefault();
@@ -422,10 +493,7 @@ $("formAuth").addEventListener("submit", (e) => {
   e.target.reset(); updateAuthUI();
 });
 
-$("btnLogout").addEventListener("click", () => { DB.saveSession(null); updateAuthUI(); showToast("Berhasil keluar."); });
-
 function populateMapelDropdown() {
-  // 1. List Mapel + Nama Guru di Form Lapor Guru
   const seen = new Set();
   const optionsGuru = [];
   Object.values(JADWAL).forEach((hari) => {
@@ -438,7 +506,6 @@ function populateMapelDropdown() {
   });
   $("lgMapel").innerHTML = optionsGuru.join("");
 
-  // 2. List Nama Murid di Form Lapor Murid
   if ($("daftarMuridList")) {
     $("daftarMuridList").innerHTML = [...DAFTAR_MURID]
       .sort()
@@ -481,7 +548,7 @@ $("btnBackupCSV").addEventListener("click", () => {
   showToast("Backup CSV (Excel) berhasil diunduh!");
 });
 
-/* ===== STRUKTUR & LIVE SEARCH (TAMPIL FOTO .JPG) ===== */
+/* ===== STRUKTUR & LIVE SEARCH ===== */
 function renderStruktur(query = "") {
   const q = norm(query);
   $("strukturBox").innerHTML = STRUKTUR.map((d) => {
@@ -509,27 +576,130 @@ function renderStruktur(query = "") {
 }
 $("searchStruktur").addEventListener("input", (e) => renderStruktur(e.target.value));
 
-/* ===== REFRESH & MUSIK ===== */
-$("btnRefresh").addEventListener("click", () => { $("btnRefresh").classList.add("putar"); setTimeout(() => location.reload(), 250); });
+/* ===== REFRESH & MUSIK LATAR ===== */
+$("btnRefresh")?.addEventListener("click", () => {
+  $("btnRefresh").classList.add("putar");
+  setTimeout(() => location.reload(), 250);
+});
+
 (function () {
   const PLAYLIST = ["musik/lagu1.mp3", "musik/lagu2.mp3", "musik/lagu3.mp3", "musik/lagu4.mp3", "musik/lagu5.mp3"];
   const lagu = $("lagu"), btn = $("btnMusik");
+  if (!lagu || !btn) return;
   let idx = Math.floor(Math.random() * PLAYLIST.length);
-  lagu.src = PLAYLIST[idx]; lagu.volume = 0.4;
+  lagu.src = PLAYLIST[idx];
+  lagu.volume = 0.4;
   const updateIcon = () => btn.textContent = lagu.paused ? "🔇" : "🔊";
   btn.addEventListener("click", () => {
     if (lagu.paused) lagu.play().then(updateIcon).catch(() => showToast("Taruh file lagu1.mp3 - lagu5.mp3 di folder musik/"));
     else { lagu.pause(); updateIcon(); }
   });
-  lagu.addEventListener("ended", () => { idx = (idx + 1) % PLAYLIST.length; lagu.src = PLAYLIST[idx]; lagu.play().catch(() => {}); });
+  lagu.addEventListener("ended", () => {
+    idx = (idx + 1) % PLAYLIST.length;
+    lagu.src = PLAYLIST[idx];
+    lagu.play().catch(() => {});
+  });
 })();
 
-/* ===== JALANKAN ===== */
-populateMapelDropdown();
-renderPresensi();
-renderJadwal(activeDay);
-renderStruktur();
-updateAuthUI();
+/* ===== MODE MAINTENANCE + LOGIN ADMIN + SIMPAN SETTING ===== */
+function applyMaintenanceUI() {
+  const screen = $("maintenanceScreen");
+  if (!screen) return;
+
+  const laguMaint = $("laguMaint");
+  const btnMusik = $("btnMaintMusik");
+  if (laguMaint) laguMaint.volume = 0.4;
+
+  const mt = DB.getMaint();
+  const isMaintOn = mt.active || MAINTENANCE_MODE;
+  const session = DB.getSession();
+  const isAdmin = session && session.role === "admin";
+  const bypassed = sessionStorage.getItem("xf_maint_bypass") === "1";
+
+  const updateIcon = () => {
+    if (btnMusik && laguMaint) {
+      btnMusik.textContent = laguMaint.paused ? "🔇 Putar Lagu" : "🔊 Jeda Lagu";
+    }
+  };
+
+  if (isMaintOn && !isAdmin && !bypassed) {
+    $("maintMsg").textContent = mt.msg || MAINTENANCE_PESAN;
+    screen.style.display = "grid";
+    document.body.style.overflow = "hidden";
+    laguMaint?.play().then(updateIcon).catch(() => updateIcon());
+  } else {
+    screen.style.display = "none";
+    document.body.style.overflow = "";
+    laguMaint?.pause();
+  }
+}
+
+$("btnMaintMusik")?.addEventListener("click", () => {
+  const laguMaint = $("laguMaint");
+  if (!laguMaint) return;
+  if (laguMaint.paused) {
+    laguMaint.play()
+      .then(() => $("btnMaintMusik").textContent = "🔊 Jeda Lagu")
+      .catch(() => showToast("File musik/Maintanance.mp3 tidak ditemukan."));
+  } else {
+    laguMaint.pause();
+    $("btnMaintMusik").textContent = "🔇 Putar Lagu";
+  }
+});
+
+$("btnToggleMaintLogin")?.addEventListener("click", () => {
+  const f = $("formMaintLogin");
+  if (f) f.style.display = f.style.display === "none" ? "flex" : "none";
+});
+
+$("formMaintLogin")?.addEventListener("submit", (e) => {
+  e.preventDefault();
+  const u = $("mlUser").value.trim();
+  const p = $("mlPass").value.trim();
+  const found = DB.getUsers().find((x) => norm(x.user) === norm(u) && x.pass === p && x.role === "admin");
+  if (!found) {
+    showToast("Akun bukan Admin atau sandi salah!");
+    return;
+  }
+  DB.saveSession(found);
+  sessionStorage.setItem("xf_maint_bypass", "1");
+  e.target.reset();
+  updateAuthUI();
+  applyMaintenanceUI();
+  showToast("Login Admin berhasil! Kamu bisa mengelola web sekarang.");
+});
+
+$("formMaintSetting")?.addEventListener("submit", (e) => {
+  e.preventDefault();
+  const active = $("msMode").value === "on";
+  const msg = $("msPesan").value.trim() || MAINTENANCE_PESAN;
+  DB.saveMaint({ active, msg });
+  applyMaintenanceUI();
+  showToast(active ? "Mode Maintenance DIAKTIFKAN." : "Mode Maintenance DIMATIKAN.");
+});
+
+/* ===== AUTO-MATIKAN SOUND SAAT KELUAR WEB / TUTUP TAB / LAYAR MATI ===== */
+function stopAllAudio() {
+  const lagu = $("lagu");
+  const btnMusik = $("btnMusik");
+  if (lagu && !lagu.paused) {
+    lagu.pause();
+    if (btnMusik) btnMusik.textContent = "🔇";
+  }
+
+  const laguMaint = $("laguMaint");
+  const btnMaintMusik = $("btnMaintMusik");
+  if (laguMaint && !laguMaint.paused) {
+    laguMaint.pause();
+    if (btnMaintMusik) btnMaintMusik.textContent = "🔇 Putar Lagu";
+  }
+}
+
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) stopAllAudio();
+});
+window.addEventListener("pagehide", stopAllAudio);
+window.addEventListener("beforeunload", stopAllAudio);
 
 /* ===== EVENT SIMPAN PENGATURAN STATUS HARI (ADMIN) ===== */
 if ($("formStatusHari")) {
@@ -542,3 +712,11 @@ if ($("formStatusHari")) {
     showToast(`Status hari diperbarui: ${mode.toUpperCase()}`);
   });
 }
+
+/* ===== JALANKAN ===== */
+populateMapelDropdown();
+renderPresensi();
+renderJadwal(activeDay);
+renderStruktur();
+updateAuthUI();
+applyMaintenanceUI();

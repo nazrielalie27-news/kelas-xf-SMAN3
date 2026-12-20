@@ -10,6 +10,31 @@
 </head>
 <body>
 
+  <!-- ===== LAYAR MODE MAINTENANCE ===== -->
+  <div id="maintenanceScreen" class="maint-overlay" style="display:none;">
+    <div class="maint-card">
+      <div class="maint-icon">🛠️</div>
+      <small>● KELAS X F — SMAN 3 KOTA SUKABUMI</small>
+      <h1 class="f1">Sedang Dalam Perbaikan</h1>
+      <p id="maintMsg">Website sedang diperbarui agar makin cepat dan nyaman. Silakan cek kembali beberapa saat lagi ya!</p>
+      <div class="maint-bar"><i class="maint-load"></i></div>
+
+      <!-- Pemutar Lagu Maintenance -->
+      <audio id="laguMaint" src="musik/Maintanance.mp3" loop preload="metadata"></audio>
+      <div style="margin-top:16px; display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
+        <button id="btnMaintMusik" class="btn-primary small" style="padding:8px 16px; font-size:11.5px;">🔊 Putar Lagu</button>
+        <button id="btnToggleMaintLogin" class="btn-outline small" style="opacity:0.75;">🔐 Login Admin</button>
+      </div>
+
+      <!-- Form Login Admin saat Maintenance -->
+      <form id="formMaintLogin" class="form-stack" style="display:none; margin-top:18px; text-align:left;">
+        <input type="text" id="mlUser" placeholder="Username Admin" required>
+        <input type="password" id="mlPass" placeholder="Kata Sandi Admin" required>
+        <button type="submit" class="btn-primary f1">Masuk sebagai Admin</button>
+      </form>
+    </div>
+  </div>
+
   <!-- ===== HEADER STICKY GLASSMORPHISM ===== -->
   <header class="topbar">
     <div class="topbar-inner">
@@ -43,6 +68,8 @@
     </ul>
     <div class="drawer-foot">
       <div id="drawerUserBadge" class="user-badge">Belum login</div>
+      <button id="btnDrawerLogin" class="btn-primary f1" style="width:100%; margin-top:10px; padding:10px;">🔐 Masuk / Daftar</button>
+      <button id="btnDrawerLogout" class="btn-outline f1" style="width:100%; margin-top:10px; padding:10px; display:none;">Keluar Akun</button>
     </div>
   </nav>
 
@@ -53,6 +80,11 @@
 
     <!-- 1. BERANDA -->
     <section id="sec-beranda" class="page active">
+      <!-- Sapaan Dinamis -->
+      <div class="card" style="margin-bottom:18px; text-align:center; padding:14px 18px; border-left:4px solid var(--gold);">
+        <span id="sapaanBeranda" class="f1" style="font-size:clamp(14px, 3vw, 17px); color:var(--gold);">Halo!</span>
+      </div>
+
       <div class="hero">
         <div class="ghost">X.F</div>
         <small>● SMA NEGERI 3 KOTA SUKABUMI</small>
@@ -193,39 +225,51 @@
           <div class="card form-card">
             <h3 class="f1">🎓 Lapor Murid</h3>
             <form id="formLaporMurid" class="form-stack">
-  <input type="text" id="lmNama" list="daftarMuridList" placeholder="Pilih atau ketik nama murid..." autocomplete="off" required>
-  <datalist id="daftarMuridList"></datalist>
+              <input type="text" id="lmNama" list="daftarMuridList" placeholder="Pilih atau ketik nama murid..." autocomplete="off" required>
+              <datalist id="daftarMuridList"></datalist>
 
-  <select id="lmStatus" required>
-    <option value="sakit">Sakit</option>
-    <option value="izin">Izin</option>
-    <option value="alpa">Alpa</option>
-    <option value="dispensasi">Dispensasi</option>
-  </select>
+              <select id="lmStatus" required>
+                <option value="sakit">Sakit</option>
+                <option value="izin">Izin</option>
+                <option value="alpa">Alpa</option>
+                <option value="dispensasi">Dispensasi</option>
+              </select>
 
-  <input type="text" id="lmKet" placeholder="Keterangan / Jam ke- (opsional)">
-  <button type="submit" class="btn-primary f1">Simpan Laporan Murid</button>
-</form>
+              <input type="text" id="lmKet" placeholder="Keterangan / Jam ke- (opsional)">
+              <button type="submit" class="btn-primary f1">Simpan Laporan Murid</button>
+            </form>
           </div>
         </div>
 
         <!-- ===== PENGATURAN STATUS HARI (KHUSUS ADMIN) ===== -->
-<div class="card form-card" id="statusHariBox" style="display:none; margin-top:20px;">
-  <h3 class="f1">⚙️ Pengaturan Status Hari (Khusus Admin)</h3>
-  <p class="sec-sub" style="margin-bottom:14px;">Atur jika ada libur dadakan, pembagian rapot, atau PJJ.</p>
-  <form id="formStatusHari" class="form-grid">
-  <select id="shMode">
-    <option value="normal">Normal (Masuk Seperti Biasa)</option>
-    <option value="libur">Libur Dadakan / Khusus (cth: Pembagian Rapot)</option>
-    <option value="pjj">PJJ (Pembelajaran Jarak Jauh / Online)</option>
-    <option value="pulang_cepat">Pulang Cepat / Setengah Hari</option>
-  </select>
-  <input type="text" id="shKet" placeholder="Keterangan (cth: Pulang jam 11.30 - Rapat Guru)">
-  <button type="submit" class="btn-primary f1" style="grid-column:1/-1;">Terapkan Status Hari Ini</button>
-</form>
-</div>
+        <div class="card form-card" id="statusHariBox" style="display:none; margin-top:20px;">
+          <h3 class="f1">⚙️ Pengaturan Status Hari (Khusus Admin)</h3>
+          <p class="sec-sub" style="margin-bottom:14px;">Atur jika ada libur dadakan, pembagian rapot, atau PJJ.</p>
+          <form id="formStatusHari" class="form-grid">
+            <select id="shMode">
+              <option value="normal">Normal (Masuk Seperti Biasa)</option>
+              <option value="libur">Libur Dadakan / Khusus (cth: Pembagian Rapot)</option>
+              <option value="pjj">PJJ (Pembelajaran Jarak Jauh / Online)</option>
+              <option value="pulang_cepat">Pulang Cepat / Setengah Hari</option>
+            </select>
+            <input type="text" id="shKet" placeholder="Keterangan (cth: Pulang jam 11.30 - Rapat Guru)">
+            <button type="submit" class="btn-primary f1" style="grid-column:1/-1;">Terapkan Status Hari Ini</button>
+          </form>
 
-        <!-- Backup Data (Admin) -->
+          <hr style="border:0; border-top:1px solid var(--border); margin:20px 0;">
+          <h3 class="f1">🛠️ Pengaturan Mode Maintenance</h3>
+          <p class="sec-sub" style="margin-bottom:14px;">Kunci sementara tampilan web untuk pengunjung biasa (Admin tetap bisa login).</p>
+          <form id="formMaintSetting" class="form-grid">
+            <select id="msMode">
+              <option value="off">Nonaktif (Web Normal)</option>
+              <option value="on">Aktif (Mode Maintenance)</option>
+            </select>
+            <input type="text" id="msPesan" placeholder="Pesan perbaikan (opsional)">
+            <button type="submit" class="btn-primary f1" style="grid-column:1/-1;">Simpan Pengaturan Maintenance</button>
+          </form>
+        </div>
+
+        <!-- Backup Data -->
         <div class="card backup-card" id="backupBox" style="margin-top:20px;">
           <h3 class="f1">💾 Backup Data Mandiri</h3>
           <p class="sec-sub" style="margin-bottom:14px;">Unduh seluruh data presensi &amp; prestasi ke perangkatmu.</p>
