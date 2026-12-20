@@ -1,7 +1,24 @@
-/* ===== SAKLAR MODE MAINTENANCE =====
-   Ubah menjadi true  -> Website terkunci (Mode Perbaikan)
-   Ubah menjadi false -> Website normal (Bisa diakses semua orang)
-*/
+/* ===== KONFIGURASI FIREBASE ===== */
+const firebaseConfig = {
+  apiKey: "AIzaSyCudMqwpVlM-Vir4LQwoQEONfFO3-keYWM",
+  authDomain: "kelas-xf-sman3.firebaseapp.com",
+  projectId: "kelas-xf-sman3",
+  storageBucket: "kelas-xf-sman3.firebasestorage.app",
+  messagingSenderId: "291510760242",
+  appId: "1:291510760242:web:d0e6b3b84dafb2aaad5d2b"
+};
+
+let fsDb = null;
+try {
+  if (typeof firebase !== "undefined") {
+    firebase.initializeApp(firebaseConfig);
+    fsDb = firebase.firestore();
+  }
+} catch (e) {
+  console.warn("Firebase belum aktif:", e);
+}
+
+/* ===== SAKLAR MODE MAINTENANCE (Cadangan Manual) ===== */
 const MAINTENANCE_MODE = false;
 const MAINTENANCE_PESAN = "Website sedang diperbarui (fitur & data kelas). Silakan kembali beberapa saat lagi!";
 
@@ -182,26 +199,55 @@ function showToast(msg) {
   toastTimer = setTimeout(() => t.classList.remove("show"), 3000);
 }
 
-/* ===== PENYIMPANAN LOKAL ===== */
+/* ===== PENYIMPANAN LOKAL + SINKRONISASI FIRESTORE ===== */
+function syncCloud(docId, data) {
+  if (!fsDb) return;
+  fsDb.collection("kelas_xf").doc(docId).set({ value: data }, { merge: true }).catch((err) => {
+    console.warn("Gagal simpan ke Firebase:", err);
+  });
+}
+
 const DB = {
   getUsers: () => JSON.parse(localStorage.getItem("xf_users") || '[{"user":"admin","pass":"xf2026","role":"admin"}]'),
-  saveUsers: (u) => localStorage.setItem("xf_users", JSON.stringify(u)),
+  saveUsers: (u) => { localStorage.setItem("xf_users", JSON.stringify(u)); syncCloud("users", u); },
   getSession: () => JSON.parse(localStorage.getItem("xf_session") || "null"),
   saveSession: (s) => s ? localStorage.setItem("xf_session", JSON.stringify(s)) : localStorage.removeItem("xf_session"),
   getGuruLogs: () => JSON.parse(localStorage.getItem("xf_guru_logs") || "{}"),
-  saveGuruLogs: (d) => localStorage.setItem("xf_guru_logs", JSON.stringify(d)),
+  saveGuruLogs: (d) => { localStorage.setItem("xf_guru_logs", JSON.stringify(d)); syncCloud("guru_logs", d); },
   getMuridLogs: () => JSON.parse(localStorage.getItem("xf_murid_logs") || "{}"),
-  saveMuridLogs: (d) => localStorage.setItem("xf_murid_logs", JSON.stringify(d)),
+  saveMuridLogs: (d) => { localStorage.setItem("xf_murid_logs", JSON.stringify(d)); syncCloud("murid_logs", d); },
   getPrestasi: () => JSON.parse(localStorage.getItem("xf_prestasi") || JSON.stringify([
     { id: 1, judul: "Juara 1 Lomba Kebersihan Kelas", peraih: "Seluruh Kelas X F", juara: "Juara 1", lingkup: "Dalam Sekolah", peserta: "Kelas/Kelompok", tgl: "2026-10-12" },
     { id: 2, judul: "Olimpiade Sains Tingkat Kota", peraih: "Perwakilan X F", juara: "Juara 2", lingkup: "Luar Sekolah", peserta: "Individu", tgl: "2026-11-04" }
   ])),
-  savePrestasi: (p) => localStorage.setItem("xf_prestasi", JSON.stringify(p)),
+  savePrestasi: (p) => { localStorage.setItem("xf_prestasi", JSON.stringify(p)); syncCloud("prestasi", p); },
   getStatusHari: () => JSON.parse(localStorage.getItem("xf_status_hari") || '{"mode":"normal","ket":""}'),
-  saveStatusHari: (s) => localStorage.setItem("xf_status_hari", JSON.stringify(s)),
+  saveStatusHari: (s) => { localStorage.setItem("xf_status_hari", JSON.stringify(s)); syncCloud("status_hari", s); },
   getMaint: () => JSON.parse(localStorage.getItem("xf_maint") || '{"active":false,"msg":"Website sedang diperbarui (fitur & data kelas). Silakan kembali beberapa saat lagi!"}'),
-  saveMaint: (m) => localStorage.setItem("xf_maint", JSON.stringify(m))
+  saveMaint: (m) => { localStorage.setItem("xf_maint", JSON.stringify(m)); syncCloud("maint", m); }
 };
+
+/* ===== DENGARKAN UPDATE REAL-TIME DARI FIREBASE ===== */
+function startFirebaseListeners() {
+  if (!fsDb) return;
+  fsDb.collection("kelas_xf").onSnapshot((snap) => {
+    snap.forEach((doc) => {
+      const val = doc.data()?.value;
+      if (val === undefined) return;
+      if (doc.id === "users") localStorage.setItem("xf_users", JSON.stringify(val));
+      if (doc.id === "guru_logs") localStorage.setItem("xf_guru_logs", JSON.stringify(val));
+      if (doc.id === "murid_logs") localStorage.setItem("xf_murid_logs", JSON.stringify(val));
+      if (doc.id === "prestasi") localStorage.setItem("xf_prestasi", JSON.stringify(val));
+      if (doc.id === "status_hari") localStorage.setItem("xf_status_hari", JSON.stringify(val));
+      if (doc.id === "maint") localStorage.setItem("xf_maint", JSON.stringify(val));
+    });
+    renderPresensi();
+    renderPrestasi();
+    applyMaintenanceUI();
+  }, (err) => {
+    console.warn("Firebase listener error:", err);
+  });
+}
 
 /* ===== SAPAAN OTOMATIS DI ATAS BERANDA ===== */
 function updateSapaan() {
@@ -442,7 +488,6 @@ function updateAuthUI() {
     $("drawerUserBadge").textContent = "Belum login";
   }
 
-  // Tombol Login / Logout di dalam Menu Garis Tiga (Drawer)
   if ($("btnDrawerLogin")) $("btnDrawerLogin").style.display = s ? "none" : "block";
   if ($("btnDrawerLogout")) $("btnDrawerLogout").style.display = s ? "block" : "none";
 
@@ -519,7 +564,7 @@ $("formLaporGuru").addEventListener("submit", (e) => {
   const mapel = $("lgMapel").value, status = $("lgStatus").value, key = todayKey();
   const logs = DB.getGuruLogs();
   logs[`${key}__${norm(mapel)}`] = { tgl: key, mapel, status, pelapor: DB.getSession()?.user || "anon", waktu: new Date().toLocaleTimeString("id-ID") };
-  DB.saveGuruLogs(logs); renderPresensi(); showToast(`Laporan ${mapel} disimpan (anti-ganda aktif).`);
+  DB.saveGuruLogs(logs); renderPresensi(); showToast(`Laporan ${mapel} disimpan & disinkronkan!`);
 });
 
 $("formLaporMurid").addEventListener("submit", (e) => {
@@ -527,7 +572,7 @@ $("formLaporMurid").addEventListener("submit", (e) => {
   const nama = $("lmNama").value.trim(), status = $("lmStatus").value, ket = $("lmKet").value.trim(), key = todayKey();
   const logs = DB.getMuridLogs();
   logs[`${key}__${norm(nama)}`] = { tgl: key, nama, status, ket, pelapor: DB.getSession()?.user || "anon", waktu: new Date().toLocaleTimeString("id-ID") };
-  DB.saveMuridLogs(logs); e.target.reset(); renderPresensi(); showToast(`Laporan ${nama} disimpan (anti-ganda aktif).`);
+  DB.saveMuridLogs(logs); e.target.reset(); renderPresensi(); showToast(`Laporan ${nama} disimpan & disinkronkan!`);
 });
 
 /* ===== BACKUP CSV & JSON ===== */
@@ -675,7 +720,7 @@ $("formMaintSetting")?.addEventListener("submit", (e) => {
   const msg = $("msPesan").value.trim() || MAINTENANCE_PESAN;
   DB.saveMaint({ active, msg });
   applyMaintenanceUI();
-  showToast(active ? "Mode Maintenance DIAKTIFKAN." : "Mode Maintenance DIMATIKAN.");
+  showToast(active ? "Mode Maintenance DIAKTIFKAN (Real-time)." : "Mode Maintenance DIMATIKAN (Real-time).");
 });
 
 /* ===== AUTO-MATIKAN SOUND SAAT KELUAR WEB / TUTUP TAB / LAYAR MATI ===== */
@@ -709,7 +754,7 @@ if ($("formStatusHari")) {
     const ket = $("shKet").value.trim();
     DB.saveStatusHari({ mode, ket });
     renderPresensi();
-    showToast(`Status hari diperbarui: ${mode.toUpperCase()}`);
+    showToast(`Status hari diperbarui (Real-time): ${mode.toUpperCase()}`);
   });
 }
 
@@ -720,3 +765,4 @@ renderJadwal(activeDay);
 renderStruktur();
 updateAuthUI();
 applyMaintenanceUI();
+startFirebaseListeners();
