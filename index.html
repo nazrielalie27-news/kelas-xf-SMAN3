@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Kelas X F — SMAN 3 Kota Sukabumi</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=Unbounded:wght@600;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- ===== HEADER STICKY GLASSMORPHISM ===== -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="#beranda" class="brand" data-nav="beranda">KELAS<span>.</span>X F</a>
+      <div class="topbar-actions">
+        <button id="btnRefresh" class="icon-btn" title="Muat Ulang" aria-label="Muat Ulang">🔄</button>
+        <button id="btnMusik" class="icon-btn" title="Musik Latar" aria-label="Musik Latar">🔇</button>
+        <button id="btnMenu" class="hamburger" aria-label="Buka Menu" aria-expanded="false">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ===== DRAWER MENU GARIS TIGA (KANAN) ===== -->
+  <div id="drawerOverlay" class="drawer-overlay"></div>
+  <nav id="drawer" class="drawer" aria-label="Menu Utama">
+    <div class="drawer-head">
+      <div class="brand">MENU <span>X F</span></div>
+      <p>SMA Negeri 3 Kota Sukabumi</p>
+    </div>
+    <ul class="drawer-list">
+      <li><a href="#beranda" data-nav="beranda" class="active">🏠 Beranda &amp; Ringkasan</a></li>
+      <li><a href="#guru" data-nav="guru">👨🏫 Presensi Guru</a></li>
+      <li><a href="#murid" data-nav="murid">🎓 Presensi Murid</a></li>
+      <li><a href="#jadwal" data-nav="jadwal">📅 Jadwal Pelajaran</a></li>
+      <li><a href="#prestasi" data-nav="prestasi">🏆 Prestasi Kelas</a></li>
+      <li><a href="#lapor" data-nav="lapor">📝 Lapor Presensi</a></li>
+      <li><a href="#struktur" data-nav="struktur">👥 Struktur &amp; PJ Mapel</a></li>
+      <li><a href="#galeri" data-nav="galeri">📸 Galeri &amp; Info Kelas</a></li>
+    </ul>
+    <div class="drawer-foot">
+      <div id="drawerUserBadge" class="user-badge">Belum login</div>
+    </div>
+  </nav>
+
+  <audio id="lagu" preload="metadata"></audio>
+
+  <!-- ===== KONTEN UTAMA ===== -->
+  <main class="container">
+
+    <!-- 1. BERANDA -->
+    <section id="sec-beranda" class="page active">
+      <div class="hero">
+        <div class="ghost">X.F</div>
+        <small>● SMA NEGERI 3 KOTA SUKABUMI</small>
+        <h1 class="f1">Pantau Kehadiran &amp; Prestasi Kelas Kita</h1>
+        <p id="tglHariIni"></p>
+        <div class="hero-btns">
+          <button class="btn-primary f1" data-goto="lapor">Isi Laporan</button>
+          <button class="btn-outline f1" data-goto="prestasi">Lihat Prestasi</button>
+        </div>
+      </div>
+
+      <div class="stats-grid" id="ringkasanGrid">
+        <!-- Diisi otomatis oleh app.js -->
+      </div>
+    </section>
+
+    <!-- 2. PRESENSI GURU -->
+    <section id="sec-guru" class="page">
+      <h2 class="sec-title f1">Presensi Guru Hari Ini</h2>
+      <p class="sec-sub" id="guruSub">Memuat data...</p>
+      <div class="card table-wrap">
+        <table>
+          <thead><tr><th>Jam</th><th>Mata Pelajaran</th><th>Guru</th><th>Status</th></tr></thead>
+          <tbody id="guruBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 3. PRESENSI MURID -->
+    <section id="sec-murid" class="page">
+      <h2 class="sec-title f1">Presensi Murid Hari Ini</h2>
+      <p class="sec-sub" id="muridSub">Memuat data...</p>
+      <div class="card">
+        <div class="murid-stats" id="muridStats"></div>
+        <div class="progress-bar"><i id="muridBar"></i></div>
+        <div class="absen-list" id="muridAbsen"></div>
+      </div>
+    </section>
+
+    <!-- 4. JADWAL PELAJARAN (SENIN - JUMAT) -->
+    <section id="sec-jadwal" class="page">
+      <h2 class="sec-title f1">Jadwal Pelajaran</h2>
+      <p class="sec-sub">Pilih hari untuk melihat jadwal lengkap.</p>
+      <div class="tabs" id="jadwalTabs"></div>
+      <div class="card table-wrap">
+        <table>
+          <thead><tr><th>Jam</th><th>Mata Pelajaran</th><th>Guru</th><th>Status Jam</th></tr></thead>
+          <tbody id="jadwalBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 5. PRESTASI KELAS -->
+    <section id="sec-prestasi" class="page">
+      <h2 class="sec-title f1">Hall of Fame Prestasi</h2>
+      <p class="sec-sub">Pencapaian individu maupun kelas di dalam &amp; luar sekolah.</p>
+
+      <div class="stats-grid small-stats" id="prestasiStats"></div>
+
+      <div class="filter-bar">
+        <div class="filter-group" id="filterLingkup">
+          <button class="chip active" data-val="semua">Semua Lingkup</button>
+          <button class="chip" data-val="Dalam Sekolah">Dalam Sekolah</button>
+          <button class="chip" data-val="Luar Sekolah">Luar Sekolah</button>
+        </div>
+        <div class="filter-group" id="filterPeserta">
+          <button class="chip active" data-val="semua">Semua Peserta</button>
+          <button class="chip" data-val="Individu">Individu</button>
+          <button class="chip" data-val="Kelas/Kelompok">Kelas/Kelompok</button>
+        </div>
+      </div>
+
+      <div class="prestasi-grid" id="prestasiGrid"></div>
+
+      <div class="card form-card" id="boxTambahPrestasi" style="display:none; margin-top:24px;">
+        <h3 class="f1">➕ Tambah Prestasi (Khusus Admin)</h3>
+        <form id="formPrestasi" class="form-grid">
+          <input type="text" id="pJudul" placeholder="Nama Lomba / Prestasi" required>
+          <input type="text" id="pPeraih" placeholder="Nama Peraih / Tim" required>
+          <input type="text" id="pJuara" placeholder="Peringkat (cth: Juara 1)" required>
+          <select id="pLingkup">
+            <option value="Dalam Sekolah">Dalam Sekolah</option>
+            <option value="Luar Sekolah">Luar Sekolah</option>
+          </select>
+          <select id="pPeserta">
+            <option value="Individu">Individu</option>
+            <option value="Kelas/Kelompok">Kelas/Kelompok</option>
+          </select>
+          <input type="date" id="pTgl" required>
+          <button type="submit" class="btn-primary f1" style="grid-column:1/-1;">Simpan Prestasi</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- 6. LAPOR PRESENSI (LOGIN SEKALI, DAFTAR, ANTI-GANDA, BACKUP) -->
+    <section id="sec-lapor" class="page">
+      <h2 class="sec-title f1">Lapor Presensi Web</h2>
+      <p class="sec-sub">Pengganti Google Form dengan sistem sekali login &amp; anti-ganda otomatis.</p>
+
+      <!-- Form Login / Daftar -->
+      <div class="card auth-card" id="authBox">
+        <div class="auth-tabs">
+          <button class="active" id="tabLogin">Masuk</button>
+          <button id="tabDaftar">Buat Akun</button>
+        </div>
+        <form id="formAuth" class="form-stack">
+          <input type="text" id="authUser" placeholder="Username" required>
+          <input type="password" id="authPass" placeholder="Kata Sandi" required>
+          <button type="submit" class="btn-primary f1" id="btnAuthSubmit">Masuk</button>
+          <p class="hint">Akun demo Admin: <b>admin</b> / <b>xf2026</b></p>
+        </form>
+      </div>
+
+      <!-- Area Setelah Login -->
+      <div id="laporArea" style="display:none;">
+        <div class="card user-bar">
+          <div>Masuk sebagai: <b id="lblUserAktif"></b> <span id="lblRoleBadge" class="badge hadir">User</span></div>
+          <button id="btnLogout" class="btn-outline small">Keluar</button>
+        </div>
+
+        <div class="two-col">
+          <!-- Form Guru -->
+          <div class="card form-card">
+            <h3 class="f1">👨🏫 Lapor Guru</h3>
+            <form id="formLaporGuru" class="form-stack">
+              <select id="lgMapel" required></select>
+              <select id="lgStatus" required>
+                <option value="hadir">Hadir</option>
+                <option value="sakit">Sakit</option>
+                <option value="izin">Izin</option>
+                <option value="alpa">Alpa</option>
+              </select>
+              <button type="submit" class="btn-primary f1">Simpan Laporan Guru</button>
+            </form>
+          </div>
+
+          <!-- Form Murid -->
+          <div class="card form-card">
+            <h3 class="f1">🎓 Lapor Murid</h3>
+            <form id="formLaporMurid" class="form-stack">
+  <input type="text" id="lmNama" list="daftarMuridList" placeholder="Pilih atau ketik nama murid..." autocomplete="off" required>
+  <datalist id="daftarMuridList"></datalist>
+
+  <select id="lmStatus" required>
+    <option value="sakit">Sakit</option>
+    <option value="izin">Izin</option>
+    <option value="alpa">Alpa</option>
+    <option value="dispensasi">Dispensasi</option>
+  </select>
+
+  <input type="text" id="lmKet" placeholder="Keterangan / Jam ke- (opsional)">
+  <button type="submit" class="btn-primary f1">Simpan Laporan Murid</button>
+</form>
+          </div>
+        </div>
+
+        <!-- ===== PENGATURAN STATUS HARI (KHUSUS ADMIN) ===== -->
+<div class="card form-card" id="statusHariBox" style="display:none; margin-top:20px;">
+  <h3 class="f1">⚙️ Pengaturan Status Hari (Khusus Admin)</h3>
+  <p class="sec-sub" style="margin-bottom:14px;">Atur jika ada libur dadakan, pembagian rapot, atau PJJ.</p>
+  <form id="formStatusHari" class="form-grid">
+  <select id="shMode">
+    <option value="normal">Normal (Masuk Seperti Biasa)</option>
+    <option value="libur">Libur Dadakan / Khusus (cth: Pembagian Rapot)</option>
+    <option value="pjj">PJJ (Pembelajaran Jarak Jauh / Online)</option>
+    <option value="pulang_cepat">Pulang Cepat / Setengah Hari</option>
+  </select>
+  <input type="text" id="shKet" placeholder="Keterangan (cth: Pulang jam 11.30 - Rapat Guru)">
+  <button type="submit" class="btn-primary f1" style="grid-column:1/-1;">Terapkan Status Hari Ini</button>
+</form>
+</div>
+
+        <!-- Backup Data (Admin) -->
+        <div class="card backup-card" id="backupBox" style="margin-top:20px;">
+          <h3 class="f1">💾 Backup Data Mandiri</h3>
+          <p class="sec-sub" style="margin-bottom:14px;">Unduh seluruh data presensi &amp; prestasi ke perangkatmu.</p>
+          <div class="hero-btns" style="justify-content:flex-start;">
+            <button id="btnBackupCSV" class="btn-primary f1">Download CSV (Excel)</button>
+            <button id="btnBackupJSON" class="btn-outline f1">Download JSON</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. STRUKTUR & PJ MAPEL -->
+    <section id="sec-struktur" class="page">
+      <h2 class="sec-title f1">Struktur &amp; PJ Mapel</h2>
+      <p class="sec-sub">Cari nama, jabatan, atau mata pelajaran.</p>
+      <input type="search" id="searchStruktur" class="search-input" placeholder="🔍 Ketik nama, jabatan, atau mapel (cth: Biologi, Ketua)...">
+      <div id="strukturBox"></div>
+    </section>
+
+    <!-- 8. GALERI & INFO -->
+    <section id="sec-galeri" class="page">
+      <h2 class="sec-title f1">Galeri &amp; Info Kelas</h2>
+      <figure class="card galeri-fig">
+        <img src="assets/Foto-Bersama.jpg" alt="Foto Bersama Kelas X F" onerror="this.style.display='none'; this.nextElementSibling.style.display='grid';">
+        <div class="galeri-placeholder" style="display:none;">📸 Letakkan Foto-Bersama.jpg di folder assets/</div>
+      </figure>
+      <p class="slogan f1">#WERACEASONE</p>
+    </section>
+
+  </main>
+
+  <footer>Develop by <b>Divisi Hubungan Masyarakat</b> &middot; Kelas X F SMAN 3 Sukabumi</footer>
+  <div id="toast" class="toast"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
