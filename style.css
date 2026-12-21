@@ -1,14 +1,24 @@
+/* ===== FONT LOKAL FORMULA 1 ===== */
+@font-face {
+  font-family: "Formula1";
+  src: url("Formula1.ttf") format("truetype");
+  font-weight: 400 900;
+  font-style: normal;
+  font-display: swap;
+}
+
 /* ===== STYLE.CSS — KELAS X F SMAN 3 KOTA SUKABUMI ===== */
 :root {
-  --bg: #0b0b0f;
-  --surface: #15151c;
-  --surface-2: #1e1e26;
-  --border: rgba(255, 255, 255, 0.1);
-  --text: #f5f5f7;
-  --muted: #a1a1aa;
-  --red: #b91c1c;
-  --red-dark: #7f1d1d;
-  --gold: #facc15;
+  --bg: #070709;
+  --surface: rgba(18, 18, 24, 0.92);
+  --surface-2: #1c1c24;
+  --border: rgba(255, 255, 255, 0.12);
+  --text: #ffffff;
+  --muted: #b0b0ba;
+  --red: #d40000;
+  --red-dark: #7a0000;
+  --gold: #ffe600;
+  --blue: #2563eb;
 }
 
 * {
@@ -19,14 +29,16 @@
 
 body {
   font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-  background: radial-gradient(circle at top, #5c0a0a 0%, #0b0b0f 42%);
+  background: linear-gradient(180deg, #8a0000 0%, #420000 22%, #0a0a0d 55%, #070709 100%);
+  background-attachment: fixed;
   color: var(--text);
   min-height: 100vh;
 }
 
 .f1 {
+  font-family: "Formula1", system-ui, sans-serif;
   font-weight: 800;
-  letter-spacing: 0.4px;
+  letter-spacing: 0.5px;
 }
 
 /* ===== HEADER & NAVIGASI ===== */
@@ -37,20 +49,22 @@ body {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 14px 20px;
-  background: rgba(11, 11, 15, 0.85);
-  backdrop-filter: blur(8px);
-  border-bottom: 1px solid var(--border);
+  padding: 14px 24px;
+  background: rgba(26, 4, 4, 0.9);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid rgba(255, 40, 40, 0.18);
 }
 
 .brand {
-  font-size: 1.2rem;
+  font-size: 1.25rem;
   cursor: pointer;
+  color: #fff;
 }
 
 .top-actions {
   display: flex;
-  gap: 8px;
+  gap: 10px;
+  align-items: center;
 }
 
 .icon-btn {
@@ -58,11 +72,29 @@ body {
   height: 38px;
   border-radius: 50%;
   border: 1px solid var(--border);
-  background: var(--surface-2);
+  background: #23232c;
   color: var(--text);
   cursor: pointer;
   display: grid;
   place-items: center;
+  font-size: 1.05rem;
+  transition: transform 0.2s ease, opacity 0.2s ease;
+}
+
+.icon-btn:hover {
+  opacity: 0.9;
+}
+
+#btnRefresh {
+  background: var(--blue);
+  border-color: rgba(255, 255, 255, 0.2);
+}
+
+#btnMenu,
+.menu-btn {
+  border-radius: 10px;
+  border: 1.5px solid #dc2626;
+  background: #1a0b0b;
 }
 
 .icon-btn.putar {
@@ -73,7 +105,7 @@ body {
 .drawer-overlay {
   position: fixed;
   inset: 0;
-  background: rgba(0, 0, 0, 0.6);
+  background: rgba(0, 0, 0, 0.65);
   display: none;
   z-index: 60;
 }
@@ -88,8 +120,8 @@ body {
   right: -280px;
   width: 260px;
   height: 100vh;
-  background: #14141b;
-  border-left: 1px solid var(--border);
+  background: #120808;
+  border-left: 1px solid rgba(220, 38, 38, 0.25);
   padding: 20px;
   display: flex;
   flex-direction: column;
@@ -139,7 +171,7 @@ body {
 .container {
   max-width: 1040px;
   margin: 0 auto;
-  padding: 24px 16px 48px;
+  padding: 36px 20px 56px;
 }
 
 .page {
@@ -200,21 +232,23 @@ body {
 .btn-primary,
 .btn-outline,
 .btn-del {
-  padding: 10px 20px;
-  border-radius: 999px;
-  font-weight: 700;
+  padding: 12px 22px;
+  border-radius: 12px;
+  font-weight: 800;
   cursor: pointer;
   border: none;
+  letter-spacing: 0.3px;
 }
 
 .btn-gold {
   background: var(--gold);
-  color: #111;
+  color: #111111;
+  text-transform: uppercase;
 }
 
 .btn-primary {
   background: var(--red);
-  color: var(--text);
+  color: #ffffff;
 }
 
 .btn-outline {
@@ -239,7 +273,8 @@ body {
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 16px;
-  padding: 18px;
+  padding: 20px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
 }
 
 .stats-grid,
@@ -279,13 +314,13 @@ body {
 }
 
 .sec-title {
-  font-size: 1.8rem;
+  font-size: 2rem;
   margin-bottom: 6px;
 }
 
 .sec-sub {
   color: var(--muted);
-  margin-bottom: 18px;
+  margin-bottom: 24px;
 }
 
 /* ===== TABEL & BADGE STATUS ===== */
@@ -385,11 +420,12 @@ th {
 .tab-btn,
 .chip,
 .auth-tab {
-  padding: 8px 16px;
-  border-radius: 999px;
+  padding: 10px 16px;
+  border-radius: 10px;
   border: 1px solid var(--border);
-  background: var(--surface);
+  background: #14141b;
   color: var(--text);
+  font-weight: 700;
   cursor: pointer;
 }
 
@@ -398,6 +434,7 @@ th {
 .auth-tab.active {
   background: var(--red);
   border-color: var(--red);
+  color: #ffffff;
 }
 
 .prestasi-grid,
@@ -478,7 +515,7 @@ th {
 
 /* ===== FORM, GALERI, MAINTENANCE & TOAST ===== */
 .auth-card {
-  max-width: 420px;
+  max-width: 440px;
   margin: 0 auto;
 }
 
@@ -486,25 +523,32 @@ th {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 8px;
-  margin-bottom: 14px;
+  margin-bottom: 16px;
 }
 
 .form-stack,
 .form-grid {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 12px;
 }
 
 input,
 select,
 .search-input {
   width: 100%;
-  padding: 11px 14px;
+  padding: 12px 14px;
   border-radius: 10px;
   border: 1px solid var(--border);
-  background: #0f0f15;
+  background: #0d0d12;
   color: var(--text);
+  font-size: 0.95rem;
+}
+
+input:focus,
+select:focus {
+  outline: none;
+  border-color: var(--red);
 }
 
 .search-input {
@@ -541,7 +585,7 @@ footer {
   padding: 24px 16px;
   color: var(--muted);
   border-top: 1px solid var(--border);
-  margin-top: 40px;
+  margin-top: 48px;
   font-size: 0.9rem;
 }
 
@@ -579,7 +623,7 @@ footer b {
   color: var(--gold);
   border: 1px solid var(--gold);
   padding: 10px 18px;
-  border-radius: 999px;
+  border-radius: 10px;
   font-size: 0.9rem;
   opacity: 0;
   pointer-events: none;
