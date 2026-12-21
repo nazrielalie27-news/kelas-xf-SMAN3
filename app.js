@@ -208,7 +208,7 @@ function syncCloud(docId, data) {
 }
 
 const DB = {
-  getUsers: () => JSON.parse(localStorage.getItem("xf_users") || '[{"user":"admin","pass":"xf2026","role":"admin"}]'),
+  getUsers: () => JSON.parse(localStorage.getItem("xf_users") || '[{"user":"Nazril","pass":"zy2026","role":"admin"}]'),
   saveUsers: (u) => { localStorage.setItem("xf_users", JSON.stringify(u)); syncCloud("users", u); },
   getSession: () => JSON.parse(localStorage.getItem("xf_session") || "null"),
   saveSession: (s) => s ? localStorage.setItem("xf_session", JSON.stringify(s)) : localStorage.removeItem("xf_session"),
@@ -685,7 +685,7 @@ $("btnMaintMusik")?.addEventListener("click", () => {
   if (laguMaint.paused) {
     laguMaint.play()
       .then(() => $("btnMaintMusik").textContent = "🔊 Jeda Lagu")
-      .catch(() => showToast("File musik/Maintanance.mp3 tidak ditemukan."));
+      .catch(() => showToast("File musik/maintenance.mp3 tidak ditemukan."));
   } else {
     laguMaint.pause();
     $("btnMaintMusik").textContent = "🔇 Putar Lagu";
