@@ -628,7 +628,7 @@ $("btnRefresh")?.addEventListener("click", () => {
 });
 
 (function () {
-  const PLAYLIST = ["musik/lagu1.mp3", "musik/lagu2.mp3", "musik/lagu3.mp3", "musik/lagu4.mp3", "musik/lagu5.mp3"];
+  const PLAYLIST = ["lagu1.mp3", "lagu2.mp3", "lagu3.mp3", "lagu4.mp3", "lagu5.mp3"];
   const lagu = $("lagu"), btn = $("btnMusik");
   if (!lagu || !btn) return;
   let idx = Math.floor(Math.random() * PLAYLIST.length);
@@ -636,7 +636,7 @@ $("btnRefresh")?.addEventListener("click", () => {
   lagu.volume = 0.4;
   const updateIcon = () => btn.textContent = lagu.paused ? "🔇" : "🔊";
   btn.addEventListener("click", () => {
-    if (lagu.paused) lagu.play().then(updateIcon).catch(() => showToast("Taruh file lagu1.mp3 - lagu5.mp3 di folder musik/"));
+    if (lagu.paused) lagu.play().then(updateIcon).catch(() => showToast("File lagu1.mp3 - lagu5.mp3 belum termuat di repository."));
     else { lagu.pause(); updateIcon(); }
   });
   lagu.addEventListener("ended", () => {
