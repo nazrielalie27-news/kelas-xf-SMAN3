@@ -208,7 +208,7 @@ function syncCloud(docId, data) {
 }
 
 const DB = {
-  getUsers: () => JSON.parse(localStorage.getItem("xf_users") || '[{"user":"admin","pass":"xf2026","role":"admin"}]'),
+  getUsers: () => JSON.parse(localStorage.getItem("xf_users") || '[{"user":"Nazril","pass":"zy2026","role":"admin"}]'),
   saveUsers: (u) => { localStorage.setItem("xf_users", JSON.stringify(u)); syncCloud("users", u); },
   getSession: () => JSON.parse(localStorage.getItem("xf_session") || "null"),
   saveSession: (s) => s ? localStorage.setItem("xf_session", JSON.stringify(s)) : localStorage.removeItem("xf_session"),
@@ -628,7 +628,7 @@ $("btnRefresh")?.addEventListener("click", () => {
 });
 
 (function () {
-  const PLAYLIST = ["musik/lagu1.mp3", "musik/lagu2.mp3", "musik/lagu3.mp3", "musik/lagu4.mp3", "musik/lagu5.mp3"];
+  const PLAYLIST = ["lagu1.mp3", "lagu2.mp3", "lagu3.mp3", "lagu4.mp3", "lagu5.mp3"];
   const lagu = $("lagu"), btn = $("btnMusik");
   if (!lagu || !btn) return;
   let idx = Math.floor(Math.random() * PLAYLIST.length);
@@ -636,7 +636,7 @@ $("btnRefresh")?.addEventListener("click", () => {
   lagu.volume = 0.4;
   const updateIcon = () => btn.textContent = lagu.paused ? "🔇" : "🔊";
   btn.addEventListener("click", () => {
-    if (lagu.paused) lagu.play().then(updateIcon).catch(() => showToast("Taruh file lagu1.mp3 - lagu5.mp3 di folder musik/"));
+    if (lagu.paused) lagu.play().then(updateIcon).catch(() => showToast("File lagu1.mp3 - lagu5.mp3 belum termuat di repository."));
     else { lagu.pause(); updateIcon(); }
   });
   lagu.addEventListener("ended", () => {
@@ -685,7 +685,7 @@ $("btnMaintMusik")?.addEventListener("click", () => {
   if (laguMaint.paused) {
     laguMaint.play()
       .then(() => $("btnMaintMusik").textContent = "🔊 Jeda Lagu")
-      .catch(() => showToast("File musik/Maintanance.mp3 tidak ditemukan."));
+      .catch(() => showToast("File musik/maintenance.mp3 tidak ditemukan."));
   } else {
     laguMaint.pause();
     $("btnMaintMusik").textContent = "🔇 Putar Lagu";
