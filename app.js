@@ -208,7 +208,7 @@ function syncCloud(docId, data) {
 }
 
 const DB = {
-  getUsers: () => JSON.parse(localStorage.getItem("xf_users") || '[{"user":"Nazril","pass":"zy2026","role":"admin"}]'),
+  getUsers: () => JSON.parse(localStorage.getItem("xf_users") || '[{"user":"Nazril","pass":"nazril272010","role":"admin"}]'),
   saveUsers: (u) => { localStorage.setItem("xf_users", JSON.stringify(u)); syncCloud("users", u); },
   getSession: () => JSON.parse(localStorage.getItem("xf_session") || "null"),
   saveSession: (s) => s ? localStorage.setItem("xf_session", JSON.stringify(s)) : localStorage.removeItem("xf_session"),
@@ -470,10 +470,18 @@ $("formPrestasi").addEventListener("submit", (e) => {
   DB.savePrestasi(list); e.target.reset(); renderPrestasi(); renderPresensi(); showToast("Prestasi berhasil ditambahkan!");
 });
 
-/* ===== LOGIN & LAPOR PRESENSI ===== */
+/* ===== LOGIN, GANTI/RESET SANDI & LAPOR PRESENSI ===== */
 let authMode = "login";
 $("tabLogin").addEventListener("click", () => { authMode = "login"; $("tabLogin").classList.add("active"); $("tabDaftar").classList.remove("active"); $("btnAuthSubmit").textContent = "Masuk"; });
 $("tabDaftar").addEventListener("click", () => { authMode = "daftar"; $("tabDaftar").classList.add("active"); $("tabLogin").classList.remove("active"); $("btnAuthSubmit").textContent = "Buat Akun"; });
+
+function resetDrawerPassForm() {
+  const form = $("formDrawerGantiPass");
+  if (form) {
+    form.style.display = "none";
+    form.reset();
+  }
+}
 
 function updateAuthUI() {
   const s = DB.getSession();
@@ -486,10 +494,11 @@ function updateAuthUI() {
     $("drawerUserBadge").textContent = `👤 Login: ${s.user}`;
   } else {
     $("drawerUserBadge").textContent = "Belum login";
+    resetDrawerPassForm();
   }
 
   if ($("btnDrawerLogin")) $("btnDrawerLogin").style.display = s ? "none" : "block";
-  if ($("btnDrawerLogout")) $("btnDrawerLogout").style.display = s ? "block" : "none";
+  if ($("drawerLoggedActions")) $("drawerLoggedActions").style.display = s ? "flex" : "none";
 
   const isAdmin = s && s.role === "admin";
   if ($("statusHariBox")) {
@@ -511,6 +520,7 @@ function updateAuthUI() {
 function doLogout() {
   DB.saveSession(null);
   sessionStorage.removeItem("xf_maint_bypass");
+  resetDrawerPassForm();
   updateAuthUI();
   applyMaintenanceUI();
   toggleDrawer(false);
@@ -520,6 +530,42 @@ function doLogout() {
 $("btnDrawerLogin")?.addEventListener("click", () => goToPage("lapor"));
 $("btnDrawerLogout")?.addEventListener("click", doLogout);
 $("btnLogout")?.addEventListener("click", doLogout);
+
+$("btnDrawerGantiPass")?.addEventListener("click", () => {
+  const form = $("formDrawerGantiPass");
+  if (!form) return;
+  const isHidden = form.style.display === "none";
+  form.style.display = isHidden ? "flex" : "none";
+  if (isHidden) $("gpPassLama")?.focus();
+});
+
+$("btnBatalGantiPass")?.addEventListener("click", resetDrawerPassForm);
+
+$("formDrawerGantiPass")?.addEventListener("submit", (e) => {
+  e.preventDefault();
+  const session = DB.getSession();
+  if (!session) return showToast("Silakan login terlebih dahulu.");
+
+  const lama = $("gpPassLama").value.trim();
+  const baru = $("gpPassBaru").value.trim();
+  if (!baru) return showToast("Kata sandi baru tidak boleh kosong.");
+
+  const users = DB.getUsers();
+  const idx = users.findIndex((x) => norm(x.user) === norm(session.user));
+  if (idx === -1) return showToast("Akun tidak ditemukan.");
+
+  const currentPass = users[idx].pass;
+  if (currentPass && lama !== currentPass) {
+    return showToast("Kata sandi lama tidak sesuai!");
+  }
+
+  users[idx] = { ...users[idx], pass: baru };
+  DB.saveUsers(users);
+  const updatedSession = { ...session, pass: baru };
+  DB.saveSession(updatedSession);
+  resetDrawerPassForm();
+  showToast("Kata sandi berhasil diperbarui & disinkronkan!");
+});
 
 $("formAuth").addEventListener("submit", (e) => {
   e.preventDefault();

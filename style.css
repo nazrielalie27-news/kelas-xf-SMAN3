@@ -117,54 +117,147 @@ body {
 .drawer {
   position: fixed;
   top: 0;
-  right: -280px;
-  width: 260px;
+  right: -300px;
+  width: 280px;
   height: 100vh;
   background: #120808;
   border-left: 1px solid rgba(220, 38, 38, 0.25);
-  padding: 20px;
+  padding: 18px;
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 14px;
   transition: right 0.25s ease;
   z-index: 70;
+  overflow-y: auto;
 }
 
 .drawer.show {
   right: 0;
 }
 
-.drawer-user {
-  font-size: 0.9rem;
+.drawer-user-box {
+  background: rgba(255, 230, 0, 0.07);
+  border: 1px solid rgba(255, 230, 0, 0.28);
+  border-radius: 12px;
+  padding: 11px 14px;
+  font-size: 0.88rem;
+  font-weight: 700;
   color: var(--gold);
-  padding-bottom: 10px;
-  border-bottom: 1px solid var(--border);
+  text-align: center;
 }
 
 .drawer-nav {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 8px;
   flex: 1;
 }
 
 .drawer-nav a {
+  position: relative;
   color: var(--text);
   text-decoration: none;
-  padding: 10px 12px;
-  border-radius: 10px;
-  font-size: 0.95rem;
+  padding: 10px 15px;
+  border-radius: 16px 16px 16px 5px;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  background: rgba(255, 255, 255, 0.02);
+  font-size: 0.93rem;
+  font-weight: 600;
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1),
+              background 0.2s ease,
+              border-color 0.2s ease,
+              box-shadow 0.2s ease;
 }
 
-.drawer-nav a.active,
 .drawer-nav a:hover {
+  transform: translateX(-4px) scale(1.02);
+  background: rgba(212, 0, 0, 0.26);
+  border-color: rgba(255, 230, 0, 0.45);
+  box-shadow: 0 6px 18px rgba(212, 0, 0, 0.25), inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+  border-radius: 18px 18px 6px 18px;
+}
+
+.drawer-nav a.active {
   background: var(--red);
+  border-color: rgba(255, 255, 255, 0.16);
+  color: #ffffff;
+  border-radius: 16px 16px 16px 5px;
+  box-shadow: 0 6px 16px rgba(212, 0, 0, 0.35);
+}
+
+.drawer-nav a.active:hover {
+  transform: translateX(-4px) scale(1.02);
+  border-radius: 18px 18px 6px 18px;
 }
 
 .drawer-footer {
   display: flex;
   flex-direction: column;
   gap: 8px;
+}
+
+.drawer-action-box {
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+#drawerLoggedActions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.drawer-action-box .btn-outline,
+.drawer-action-box .btn-logout-box {
+  padding: 9px 14px;
+  font-size: 0.84rem;
+  border-radius: 10px;
+}
+
+.btn-logout-box {
+  background: rgba(122, 0, 0, 0.35);
+  color: #fecaca;
+  border: 1px solid rgba(248, 113, 113, 0.38);
+  font-weight: 800;
+  cursor: pointer;
+  transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+.btn-logout-box:hover {
+  background: var(--red);
+  border-color: #f87171;
+  color: #ffffff;
+}
+
+.drawer-pass-form {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 2px;
+}
+
+.drawer-pass-form input {
+  padding: 9px 11px;
+  font-size: 0.84rem;
+  border-radius: 9px;
+}
+
+.drawer-pass-btns {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+
+.drawer-pass-btns .btn-gold,
+.drawer-pass-btns .btn-outline {
+  padding: 8px 10px;
+  font-size: 0.78rem;
+  border-radius: 9px;
 }
 
 /* ===== LAYOUT & HALAMAN ===== */
