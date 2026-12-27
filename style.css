@@ -266,14 +266,6 @@ body {
   padding: 36px 20px 56px;
 }
 
-.page {
-  display: none;
-}
-
-.page.active {
-  display: block;
-}
-
 .sapaan-box {
   background: var(--surface);
   border: 1px solid var(--border);
@@ -784,4 +776,120 @@ footer b {
   transform: translateY(-1px);
   border-color: var(--gold);
   background: rgba(34, 34, 46, 0.95);
+}
+
+/* ===== ANIMASI TRANSISI HALAMAN & MASUK WEB ===== */
+@keyframes fadeSlideUp {
+  0% {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.page {
+  display: none;
+}
+
+.page.active {
+  display: block;
+  animation: fadeSlideUp 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.page.active .sapaan-box,
+.page.active .hero,
+.page.active .sec-title,
+.page.active .sec-sub {
+  animation: fadeSlideUp 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.page.active .hero {
+  animation-delay: 0.06s;
+}
+
+.page.active .stat-card,
+.page.active .m-stat,
+.page.active .p-card,
+.page.active .o-card {
+  animation: fadeSlideUp 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.page.active .stat-card:nth-child(1),
+.page.active .m-stat:nth-child(1),
+.page.active .p-card:nth-child(1),
+.page.active .o-card:nth-child(1) { animation-delay: 0.06s; }
+
+.page.active .stat-card:nth-child(2),
+.page.active .m-stat:nth-child(2),
+.page.active .p-card:nth-child(2),
+.page.active .o-card:nth-child(2) { animation-delay: 0.12s; }
+
+.page.active .stat-card:nth-child(3),
+.page.active .m-stat:nth-child(3),
+.page.active .p-card:nth-child(3),
+.page.active .o-card:nth-child(3) { animation-delay: 0.18s; }
+
+.page.active .stat-card:nth-child(4),
+.page.active .m-stat:nth-child(4),
+.page.active .p-card:nth-child(4),
+.page.active .o-card:nth-child(4) { animation-delay: 0.24s; }
+
+/* ===== ANIMASI JADWAL PELAJARAN (GANTI TAB HARI) ===== */
+#jadwalBody tr {
+  opacity: 0;
+  animation: fadeSlideUp 0.4s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+#jadwalBody tr:nth-child(1) { animation-delay: 0.04s; }
+#jadwalBody tr:nth-child(2) { animation-delay: 0.10s; }
+#jadwalBody tr:nth-child(3) { animation-delay: 0.16s; }
+#jadwalBody tr:nth-child(4) { animation-delay: 0.22s; }
+#jadwalBody tr:nth-child(5) { animation-delay: 0.28s; }
+#jadwalBody tr:nth-child(6) { animation-delay: 0.34s; }
+
+/* ===== ANIMASI SCROLL REVEAL (STRUKTUR KELAS) ===== */
+.reveal-scroll {
+  opacity: 0;
+  transform: translateY(28px);
+  transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+              transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: opacity, transform;
+}
+
+.reveal-scroll.show {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.social-bar {
+  animation: fadeSlideUp 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.15s both;
+}
+
+footer {
+  animation: fadeSlideUp 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.2s both;
+}
+
+/* Hormati pengaturan pengguna yang menonaktifkan animasi di perangkatnya */
+@media (prefers-reduced-motion: reduce) {
+  .page.active,
+  .page.active .sapaan-box,
+  .page.active .hero,
+  .page.active .sec-title,
+  .page.active .sec-sub,
+  .page.active .stat-card,
+  .page.active .m-stat,
+  .page.active .p-card,
+  .page.active .o-card,
+  #jadwalBody tr,
+  .reveal-scroll,
+  .social-bar,
+  footer {
+    opacity: 1;
+    transform: none;
+    animation: none;
+    transition: none;
+  }
 }

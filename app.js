@@ -285,6 +285,9 @@ function goToPage(pageId) {
   document.querySelectorAll("[data-nav]").forEach((a) => a.classList.toggle("active", a.dataset.nav === pageId));
   toggleDrawer(false);
   window.scrollTo({ top: 0, behavior: "smooth" });
+  if (pageId === "struktur") {
+    requestAnimationFrame(() => observeStrukturReveal());
+  }
 }
 
 document.querySelectorAll("[data-nav]").forEach((a) => a.addEventListener("click", (e) => { e.preventDefault(); goToPage(a.dataset.nav); }));
@@ -664,8 +667,40 @@ function renderStruktur(query = "") {
         }).join("")}
       </div>`;
   }).join("") || `<p class="sec-sub">Tidak ditemukan hasil untuk "${esc(query)}".</p>`;
+  observeStrukturReveal();
 }
 $("searchStruktur").addEventListener("input", (e) => renderStruktur(e.target.value));
+
+/* ===== SCROLL REVEAL UNTUK STRUKTUR KELAS ===== */
+let strukturObserver = null;
+function observeStrukturReveal() {
+  const items = document.querySelectorAll("#strukturBox .divisi-title, #strukturBox .o-card");
+  if (!items.length) return;
+
+  if (!("IntersectionObserver" in window)) {
+    items.forEach((el) => el.classList.add("show"));
+    return;
+  }
+
+  if (strukturObserver) strukturObserver.disconnect();
+  strukturObserver = new IntersectionObserver((entries, obs) => {
+    entries.forEach((entry) => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add("show");
+        obs.unobserve(entry.target);
+      }
+    });
+  }, {
+    threshold: 0.12,
+    rootMargin: "0px 0px -30px 0px"
+  });
+
+  items.forEach((el, idx) => {
+    el.classList.add("reveal-scroll");
+    el.style.transitionDelay = `${(idx % 4) * 55}ms`;
+    strukturObserver.observe(el);
+  });
+}
 
 /* ===== REFRESH & MUSIK LATAR ===== */
 $("btnRefresh")?.addEventListener("click", () => {
