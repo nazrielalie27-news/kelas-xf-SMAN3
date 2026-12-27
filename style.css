@@ -135,15 +135,84 @@ body {
   right: 0;
 }
 
-.drawer-user-box {
-  background: rgba(255, 230, 0, 0.07);
-  border: 1px solid rgba(255, 230, 0, 0.28);
-  border-radius: 12px;
-  padding: 11px 14px;
+.drawer-account-panel {
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 230, 0, 0.24);
+  border-radius: 14px;
+  padding: 11px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.drawer-user-header {
   font-size: 0.88rem;
   font-weight: 700;
   color: var(--gold);
-  text-align: center;
+  padding-bottom: 8px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.drawer-account-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.drawer-logged-row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 6px;
+  align-items: center;
+}
+
+.drawer-logged-row .btn-outline {
+  padding: 7px 10px;
+  font-size: 0.78rem;
+  border-radius: 9px;
+}
+
+.btn-logout-mini {
+  padding: 7px 11px;
+  font-size: 0.78rem;
+  border-radius: 9px;
+  background: rgba(122, 0, 0, 0.38);
+  color: #fecaca;
+  border: 1px solid rgba(248, 113, 113, 0.4);
+  font-weight: 800;
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.btn-logout-mini:hover {
+  background: var(--red);
+  color: #ffffff;
+}
+
+.drawer-pass-form {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding-top: 4px;
+}
+
+.drawer-pass-form input {
+  padding: 8px 10px;
+  font-size: 0.82rem;
+  border-radius: 8px;
+}
+
+.drawer-pass-btns {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+
+.drawer-pass-btns .btn-gold,
+.drawer-pass-btns .btn-outline {
+  padding: 7px 8px;
+  font-size: 0.76rem;
+  border-radius: 8px;
 }
 
 .drawer-nav {
@@ -188,76 +257,6 @@ body {
 .drawer-nav a.active:hover {
   transform: translateX(-4px) scale(1.02);
   border-radius: 18px 18px 6px 18px;
-}
-
-.drawer-footer {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.drawer-action-box {
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid var(--border);
-  border-radius: 14px;
-  padding: 12px;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-#drawerLoggedActions {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.drawer-action-box .btn-outline,
-.drawer-action-box .btn-logout-box {
-  padding: 9px 14px;
-  font-size: 0.84rem;
-  border-radius: 10px;
-}
-
-.btn-logout-box {
-  background: rgba(122, 0, 0, 0.35);
-  color: #fecaca;
-  border: 1px solid rgba(248, 113, 113, 0.38);
-  font-weight: 800;
-  cursor: pointer;
-  transition: background 0.2s ease, border-color 0.2s ease;
-}
-
-.btn-logout-box:hover {
-  background: var(--red);
-  border-color: #f87171;
-  color: #ffffff;
-}
-
-.drawer-pass-form {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  margin-top: 2px;
-}
-
-.drawer-pass-form input {
-  padding: 9px 11px;
-  font-size: 0.84rem;
-  border-radius: 9px;
-}
-
-.drawer-pass-btns {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 6px;
-}
-
-.drawer-pass-btns .btn-gold,
-.drawer-pass-btns .btn-outline {
-  padding: 8px 10px;
-  font-size: 0.78rem;
-  border-radius: 9px;
 }
 
 /* ===== LAYOUT & HALAMAN ===== */
@@ -728,12 +727,15 @@ footer b {
   opacity: 1;
 }
 
-/* ===== FOLLOW ON SOCIAL MEDIA (KECIL, BER-4 SEJAJAR DI TENGAH) ===== */
+/* ===== FOLLOW ON SOCIAL MEDIA (KECIL, BER-4 SEJAJAR DI TENGAH, TANPA KOTAK) ===== */
 .social-bar {
   max-width: 1040px;
   margin: 22px auto 0;
   padding: 0 20px;
   text-align: center;
+  background: transparent;
+  border: none;
+  box-shadow: none;
 }
 
 .social-heading {
