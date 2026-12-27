@@ -498,7 +498,7 @@ function updateAuthUI() {
   }
 
   if ($("btnDrawerLogin")) $("btnDrawerLogin").style.display = s ? "none" : "block";
-  if ($("drawerLoggedActions")) $("drawerLoggedActions").style.display = s ? "flex" : "none";
+  if ($("drawerLoggedActions")) $("drawerLoggedActions").style.display = s ? "grid" : "none";
 
   const isAdmin = s && s.role === "admin";
   if ($("statusHariBox")) {
