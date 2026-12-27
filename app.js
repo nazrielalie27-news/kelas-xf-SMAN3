@@ -513,9 +513,13 @@ function updateAuthUI() {
   $("authBox").style.display = s ? "none" : "block";
   $("laporArea").style.display = s ? "block" : "none";
 
+  const isAdmin = Boolean(s && s.role === "admin");
+  const isMember = Boolean(s && (s.role === "member" || s.role === "user"));
+  const canAccessLaporan = isAdmin || isMember;
+
   if (s) {
     $("lblUserAktif").textContent = s.user;
-    $("lblRoleBadge").textContent = s.role === "admin" ? "Admin" : "User";
+    $("lblRoleBadge").textContent = isAdmin ? "Admin" : "Member";
     $("drawerUserBadge").textContent = `👤 Login: ${s.user}`;
   } else {
     $("drawerUserBadge").textContent = "Belum login";
@@ -525,7 +529,10 @@ function updateAuthUI() {
   if ($("btnDrawerLogin")) $("btnDrawerLogin").style.display = s ? "none" : "block";
   if ($("drawerLoggedActions")) $("drawerLoggedActions").style.display = s ? "grid" : "none";
 
-  const isAdmin = s && s.role === "admin";
+  if ($("panelLaporanPresensi")) {
+    $("panelLaporanPresensi").style.display = canAccessLaporan ? "flex" : "none";
+  }
+
   if ($("statusHariBox")) {
     $("statusHariBox").style.display = isAdmin ? "block" : "none";
     const st = DB.getStatusHari();
@@ -598,9 +605,9 @@ $("formAuth").addEventListener("submit", (e) => {
   const users = DB.getUsers();
   if (authMode === "daftar") {
     if (users.some((x) => norm(x.user) === norm(u))) return showToast("Username sudah terdaftar!");
-    const newUser = { user: u, pass: p, role: "user" };
+    const newUser = { user: u, pass: p, role: "member" };
     users.push(newUser); DB.saveUsers(users); DB.saveSession(newUser);
-    showToast("Akun berhasil dibuat & otomatis login!");
+    showToast("Akun Member berhasil dibuat & otomatis login!");
   } else {
     const found = users.find((x) => norm(x.user) === norm(u) && x.pass === p);
     if (!found) return showToast("Username atau kata sandi salah!");
@@ -632,17 +639,25 @@ function populateMapelDropdown() {
 
 $("formLaporGuru").addEventListener("submit", (e) => {
   e.preventDefault();
+  const s = DB.getSession();
+  if (!s || (s.role !== "member" && s.role !== "user" && s.role !== "admin")) {
+    return showToast("Hanya akun Member atau Admin yang dapat mengirim laporan presensi!");
+  }
   const mapel = $("lgMapel").value, status = $("lgStatus").value, key = todayKey();
   const logs = DB.getGuruLogs();
-  logs[`${key}__${norm(mapel)}`] = { tgl: key, mapel, status, pelapor: DB.getSession()?.user || "anon", waktu: new Date().toLocaleTimeString("id-ID") };
+  logs[`${key}__${norm(mapel)}`] = { tgl: key, mapel, status, pelapor: s.user, waktu: new Date().toLocaleTimeString("id-ID") };
   DB.saveGuruLogs(logs); renderPresensi(); showToast(`Laporan ${mapel} disimpan & disinkronkan!`);
 });
 
 $("formLaporMurid").addEventListener("submit", (e) => {
   e.preventDefault();
+  const s = DB.getSession();
+  if (!s || (s.role !== "member" && s.role !== "user" && s.role !== "admin")) {
+    return showToast("Hanya akun Member atau Admin yang dapat mengirim laporan presensi!");
+  }
   const nama = $("lmNama").value.trim(), status = $("lmStatus").value, ket = $("lmKet").value.trim(), key = todayKey();
   const logs = DB.getMuridLogs();
-  logs[`${key}__${norm(nama)}`] = { tgl: key, nama, status, ket, pelapor: DB.getSession()?.user || "anon", waktu: new Date().toLocaleTimeString("id-ID") };
+  logs[`${key}__${norm(nama)}`] = { tgl: key, nama, status, ket, pelapor: s.user, waktu: new Date().toLocaleTimeString("id-ID") };
   DB.saveMuridLogs(logs); e.target.reset(); renderPresensi(); showToast(`Laporan ${nama} disimpan & disinkronkan!`);
 });
 

@@ -151,7 +151,6 @@
     <!-- Lapor Presensi -->
     <section id="sec-lapor" class="page">
       <h2 class="sec-title f1">Lapor Presensi Web</h2>
-      <p class="sec-sub">Pengganti Google Form dengan sistem sekali login &amp; anti-ganda otomatis.</p>
 
       <div id="authBox" class="card auth-card">
         <div class="auth-tabs">
@@ -172,8 +171,8 @@
           <button id="btnLogout" class="btn-outline">Keluar</button>
         </div>
 
-        <div class="lapor-grid">
-          <div class="card">
+        <div id="panelLaporanPresensi" class="lapor-stack">
+          <div class="card lapor-rect-card">
             <h3>Lapor Kehadiran Guru</h3>
             <form id="formLaporGuru" class="form-stack">
               <select id="lgMapel" required></select>
@@ -186,7 +185,7 @@
               <button type="submit" class="btn-gold">Simpan Laporan Guru</button>
             </form>
           </div>
-          <div class="card">
+          <div class="card lapor-rect-card">
             <h3>Lapor Ketidakhadiran Murid</h3>
             <form id="formLaporMurid" class="form-stack">
               <input id="lmNama" list="daftarMuridList" placeholder="Nama Murid" required />
@@ -203,8 +202,8 @@
           </div>
         </div>
 
-        <div id="statusHariBox" class="card" style="display:none; margin-top:16px;">
-          <h3>Pengaturan Admin</h3>
+        <div id="statusHariBox" class="card admin-settings-card" style="display:none;">
+          <h3>Pengaturan Hari &amp; Web (Admin)</h3>
           <form id="formStatusHari" class="form-grid" style="margin-bottom:14px;">
             <select id="shMode">
               <option value="normal">Normal</option>

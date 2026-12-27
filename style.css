@@ -522,11 +522,37 @@ th {
 }
 
 .prestasi-grid,
-.orang-grid,
-.lapor-grid {
+.orang-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
   gap: 14px;
+}
+
+.lapor-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.lapor-rect-card {
+  width: 100%;
+  border-radius: 14px;
+  padding: 22px 24px;
+}
+
+.lapor-rect-card h3 {
+  margin-bottom: 14px;
+}
+
+.admin-settings-card {
+  width: 100%;
+  margin-top: 28px;
+  padding: 22px 24px;
+  border-top: 3px solid var(--gold);
+}
+
+.admin-settings-card h3 {
+  margin-bottom: 14px;
 }
 
 .p-card,
@@ -872,7 +898,6 @@ footer {
   animation: fadeSlideUp 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.2s both;
 }
 
-/* Hormati pengaturan pengguna yang menonaktifkan animasi di perangkatnya */
 @media (prefers-reduced-motion: reduce) {
   .page.active,
   .page.active .sapaan-box,
