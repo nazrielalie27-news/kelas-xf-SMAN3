@@ -392,12 +392,34 @@ function renderPresensi() {
   }
 
   // --- KARTU RINGKASAN DI BERANDA ---
-  $("ringkasanGrid").innerHTML = [
-    ["guru", isLibur ? "Libur" : (isPjj ? "PJJ" : `${gHadir}/${sesiGuru.length}`), "Guru Hadir", isLibur ? ketInfo : (isPjj ? "online" : (isPulangCepat ? "pulang cepat" : "hari ini"))],
-    ["murid", isLibur ? "Libur" : (isPjj ? "PJJ" : `${mHadir}/${TOTAL_MURID}`), "Murid Hadir", isLibur ? ketInfo : (isPjj ? "online" : (isPulangCepat ? "pulang cepat" : "hari ini"))],
-    ["jadwal", isLibur ? "Libur" : `${jadwalHari.length}`, "Mapel Hari Ini", isPulangCepat ? ketInfo : HARI[now.getDay()]],
-    ["prestasi", `${DB.getPrestasi().length}`, "Prestasi", "kelas X F"]
-  ].map(([target, n, t, s]) => `<div class="stat-card" onclick="goToPage('${target}')"><b class="f1">${n}</b><span>${t}</span><small>${esc(s)}</small></div>`).join("");
+  const ringkasanItems = [];
+  if (!isLibur) {
+    ringkasanItems.push([
+      "guru",
+      isPjj ? "PJJ" : `${gHadir}/${sesiGuru.length}`,
+      "Guru Hadir",
+      isPjj ? "online" : (isPulangCepat ? "pulang cepat" : "hari ini")
+    ]);
+    ringkasanItems.push([
+      "murid",
+      isPjj ? "PJJ" : `${mHadir}/${TOTAL_MURID}`,
+      "Murid Hadir",
+      isPjj ? "online" : (isPulangCepat ? "pulang cepat" : "hari ini")
+    ]);
+  } else {
+    ringkasanItems.push([
+      "guru",
+      "Libur",
+      "Status Hari",
+      ketInfo
+    ]);
+  }
+  ringkasanItems.push(["jadwal", isLibur ? "Libur" : `${jadwalHari.length}`, "Mapel Hari Ini", isPulangCepat ? ketInfo : HARI[now.getDay()]]);
+  ringkasanItems.push(["prestasi", `${DB.getPrestasi().length}`, "Prestasi", "kelas X F"]);
+
+  $("ringkasanGrid").innerHTML = ringkasanItems
+    .map(([target, n, t, s]) => `<div class="stat-card" onclick="goToPage('${target}')"><b class="f1">${n}</b><span>${t}</span><small>${esc(s)}</small></div>`)
+    .join("");
 }
 
 /* ===== JADWAL PELAJARAN ===== */
